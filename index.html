@@ -106,10 +106,10 @@ function chance(m,offer,pitch){let g=appeal()-need(m)+(offer-m.rq)*.6;
  if(pitch==="future")g+=S.fame*2+m.hid.ambition/10;
  return Math.max(3,Math.min(95,50+g*3))}
 function setSel(k,v){tmp.sel=tmp.sel||{};tmp.sel[k]=v;render()}
-function cur(m,k){const s=tmp.sel||{};return{o:+(s[k+"o"]??m.rq),p:s[k+"p"]||"none"}}
+function cur(m,k){const s=tmp.sel||{};return{o:+(s[k+"o"]??m.rq),p:s[k+"p"]||"none",g:s[k+"g"]||"none"}}
 function interview(i,src){if(S.ap<2){tmp.msg="今日の残り時間が足りません";return render()}const m=(src?S.pending:tmp.apps)[i];S.ap-=2;m.iv=1;add(m.name+"と面接した。");save(true);render()}
 function pass(i,src){(src?S.pending:tmp.apps).splice(i,1);save(true);render()}
-function offerJoin(i,src){const arr=src?S.pending:tmp.apps,m=arr[i],c=cur(m,src+"_"+m.id),ch=chance(m,c.o,c.p);arr.splice(i,1);
+function offerJoin(i,src){const arr=src?S.pending:tmp.apps,m=arr[i],c=cur(m,src+"_"+m.id);tmp.ivG=c.g;const ch=chance(m,c.o,c.p);tmp.ivG=null;arr.splice(i,1);
  if(Math.random()*100<ch){m.share=c.o;S.members.push(m);S.cohesion=cl(S.cohesion+2);add(m.name+"("+m.inst+")が加入した。")}
  else add(m.name+"にオファーしたが、断られた…");save(true);render()}
 function cand(m,i,src){const k=src+"_"+m.id;m.rq=m.rq??reqShare(m);
@@ -312,7 +312,7 @@ const clk=a=>{const t=Math.max(12,Math.min(22,22-(a==null?S.ap:a)));return t+':0
 const must=()=>S.inbox.length+S.issues.length;
 const rm=a=>{S.inbox=S.inbox.filter(x=>x!==a);save(true);render()};
 function addAlert(k,title,body,opts){if(S.inbox.some(a=>a.k===k))return;S.inbox.push({k,title,body,opts})}
-const evAll=()=>S.lives.concat(S.fests).sort((a,b)=>a.t-b.t),evAt=t=>evAll().find(x=>x.t===t&&!x.slOK)||evAll().find(x=>x.t===t),evName=x=>x.vi!=null?VEN[x.vi][0]+'('+(x.fmt==='own'?'対バン':FMTL(x))+(x.fmt!=='one'&&x.partner&&x.partner.length?'・'+partnerNames(x):'')+')':FEST[x.i][0],evKey=x=>x.vi!=null?x.vi:'f'+x.i;
+let evAll=()=>S.lives.concat(S.fests).sort((a,b)=>a.t-b.t),evAt=t=>evAll().find(x=>x.t===t&&!x.slOK)||evAll().find(x=>x.t===t),evName=x=>x.vi!=null?VEN[x.vi][0]+'('+(x.fmt==='own'?'対バン':FMTL(x))+(x.fmt!=='one'&&x.partner&&x.partner.length?'・'+partnerNames(x):'')+')':FEST[x.i][0],evKey=x=>x.vi!=null?x.vi:'f'+x.i;
 Object.assign(actN,{raise2:'好条件を提示した'});
 /* --- 曲ステータス --- */
 const GENR={ロック:[120,170],ポップ:[100,140],パンク:[160,200],メタル:[140,190],オルタナティブ:[90,140],エモ:[110,170],EDM:[120,150],フォーク:[70,110]};
@@ -340,7 +340,7 @@ function setInfo(x){const ss=slSongs(x),n=ss.length;if(!n)return null;const tot=
 let setScoreOf=x=>{const i=setInfo(x);return i?i.score:null};
 function bestSetlist(x){const slot=slotSec(x)*.95,pool=S.songs.slice().sort((a,b)=>b.comp-a.comp),pick=[];let t=0;for(const s of pool){if(t+s.time+30<=slot){pick.push(s);t+=s.time+30}}if(!pick.length&&pool.length)pick.push(pool[pool.length-1]);if(!pick.length)return[];
  const cs=pick.slice().sort((a,b)=>b.fit[2]-a.fit[2]||b.comp-a.comp)[0],rest=pick.filter(s=>s!==cs),op=rest.slice().sort((a,b)=>b.fit[0]-a.fit[0]||b.energy-a.energy)[0],mid=rest.filter(s=>s!==op).sort((a,b)=>a.energy-b.energy);return[op,...mid,cs].filter(Boolean).map(s=>s.id)}
-const curEv=()=>{const L=evAll();return L.find(e=>e.t===tmp.setT)||L[0]};
+let curEv=()=>{const L=evAll();return L.find(e=>e.t===tmp.setT)||L[0]};
 function setAdd(id){const x=curEv();x.sl=x.sl||[];x.sl.push(id);x.slOK=0;render()}
 function setDel(i){const x=curEv();x.sl.splice(i,1);x.slOK=0;render()}
 function setMove(i,d){const x=curEv(),j=i+d;if(j<0||j>=x.sl.length)return;[x.sl[i],x.sl[j]]=[x.sl[j],x.sl[i]];x.slOK=0;render()}
@@ -1345,7 +1345,7 @@ function tour(){const p=tourPlan(),t=tmp.tr||{},ob=(a,c)=>a.map(x=>`<option valu
  <div class="card"><h3>ルートと見込み</h3>${est.length?est.map((r,i)=>`<div class="row ev"><span>${i+1}. ${dstr(r.t)} ${r.c.draw?'':''}${VEN[r.vi][0]}<br><span class="mu">${r.c_city||VEN[r.vi][1]}・約${VEN[r.vi][2]}人・動員見込${r.c.draw}・遠征費${fmt(r.c.trav)}</span></span><b class="${r.c.profit>=0?'up':'dn'}">${r.c.profit>=0?'+':''}${fmt(r.c.profit)}</b></div>`).join('')+`<div class="row"><b>合計見込み</b><b class="${tot>=0?'up':'dn'}">${tot>=0?'+':''}${fmt(tot)}</b></div>`:'<div class="mu">この条件で開催できる会場がありません(知名度・動員実績が足りないか、サイズが合いません)</div>'}<button class="btn" onclick="tourBook()">ツアーを発表して予約する(1時間)</button></div>${hist?`<div class="card"><h3>これまでのツアー</h3>${hist}</div>`:''}`}
 try{GR[2][3].splice(2,0,['tour','ツアー'])}catch(e){}
 /* ===== v28: 開発状況=バージョン表示 / 隠しキャラの説明は伏せる・干渉されない / 問題行動の実害と謝罪 ===== */
-const VER='Ver. 9.6.0';
+const VER='Ver. 9.9.0';
 ['gawa','tai','spo','cho','haya','daru'].forEach(k=>{TAGD[k]=['特別な個性','詳しくは、一緒にやってみればわかる…']});
 /* 隠しキャラの能力は他の要素に干渉されない */
 const _wp28=weeklyProcess;weeklyProcess=function(){_wp28();try{S.members.forEach(m=>{if(m.sp==='tai'&&m.skill<70)m.skill=70;if(m.sp==='spo')m.charm=100;if(m.sp==='cho')m.hid.alcohol=100;if(m.sp==='gawa')m.fatigue=0});dmgScan()}catch(e){}};
@@ -1857,7 +1857,7 @@ function wtShow(j,k){const p=j.plan,c=p.cities[k],cc=c.cc,w=WC[cc],m=S.wm[cc],fx
  if(Math.random()<.05*((p.crew||0)>=1?.3:1)){const l=Math.round(R(50000,150000)*fxv);wtPay(j,l,'機材トラブル');ev.push(`機材が破損(−${fmt(l)})`)}
  const avgF=S.members.reduce((a,x)=>a+x.fatigue,0)/S.members.length;if(Math.random()<(.01+avgF/2000)*((p.crew||0)?.6:1)*((p.rest||0)>=2?.6:1)){const x=P(S.members);x.fatigue=cl(x.fatigue+20);rating-=8;ev.push(`${x.name}が体調不良(評価−8)`)}
  if(!wLangOK(cc)&&(p.crew||0)<2&&Math.random()<.2){rating-=5;ev.push('言葉の壁でPAや進行とすれ違い(評価−5)')}
- rating=Math.round(cl(rating+draw/d0.cap*25));const rev=Math.round(draw*pr*(.85+wcRel(cc,'promoter')/1000)*fxv);if(rev>0)income(rev,c.city+'公演収入('+w.n+')');j.rev+=rev;
+ try{ovEnsure(p);const sc=setScoreOf(p.ps);if(sc!=null)rating+=(sc-55)*.15;else rating-=6}catch(e){}rating=Math.round(cl(rating+draw/d0.cap*25));const rev=Math.round(draw*pr*(.85+wcRel(cc,'promoter')/1000)*fxv);if(rev>0)income(rev,c.city+'公演収入('+w.n+')');j.rev+=rev;
  const gain=Math.round(draw*.25*(rating/60)*wApp(cc));m.fans+=gain;m.sns+=Math.round(draw*.6*(rating/60));m.fame=cl(m.fame+Math.max(-1,(rating-42)/22)*(c.tier==='L'?1.4:1));m.core=Math.min(.7,m.core+.01+(rating>65?.01:0));m.gigs++;m.last=S.d;
  const arr=wcSync(cc);arr.forEach(x=>{if(Math.random()<.6)x.rel=cl(x.rel+R(2,(wLangOK(cc)||(p.crew||0)>=2)?7:4))});m.conn=arr.reduce((a,x)=>a+x.rel,0)/arr.length;
  Object.assign(res,{draw,rating,rev,gain,ev,pr});j.res.push(res);S.members.forEach(x=>x.motiv=cl(x.motiv+(rating>=60?3:-3)));S.follow+=Math.round(draw*.2)}
@@ -5772,7 +5772,7 @@ function ctResolve(p){p.done=1;const c=CTS.find(x=>x.k===p.k);if(!c)return;const
 Object.assign(AH,{ct_yes:(a,k)=>{rm(a);S.ctp=S.ctp||[];if(S.ctp.some(p=>p.k===k))return;S.ctp.push({k,t:S.d+14});add(`${CTS.find(c=>c.k===k).n.replace(/^\S+\s/,'')}への出場を決めた。(約2週間後に結果)`)}});
 /* --- 有明智樹 / VENDETTA --- */
 function ariWeekly(){if(!S||S.prodMode||!S.members||!S.members.length)return;S.bands=S.bands||genBands();
- if(!S.ari&&S.fame>=10&&S.members.length>=3&&S.members.length<8&&Math.random()<.05&&!S.inbox.some(a=>a.k==='ari')){addAlert('ari','🙋 熱狂的なファンからの直訴','ライブの出待ちで、見覚えのある青年に呼び止められた。いつも最前列にいる、有明智樹だ。\n「僕を、バンドに入れてください!」\n\n演奏はまだ拙く、ポテンシャルも高くなさそうだ。おっちょこちょいで、トラブルも起こしがちだという。',[['加入を認める','ari_yes'],['断る','ari_no']])}
+ if(!S.ari&&S.fame>=10&&S.members.length>=3&&S.members.length<8&&Math.random()<.05&&!S.inbox.some(a=>a.k==='ari')){S.ariPre=ariMk();addAlert('ari','🙋 熱狂的なファンからの直訴','ライブの出待ちで、見覚えのある青年に呼び止められた。いつも最前列にいる、有明智樹だ。\n「僕を、バンドに入れてください!」\n\n演奏はまだ拙く、ポテンシャルも高くなさそうだ。おっちょこちょいで、トラブルも起こしがちだという。\n\n【ステータス】 '+ariSt(S.ariPre),[['加入を認める','ari_yes'],['断る','ari_no']])}
  const am=S.ariM&&S.members.includes(S.ariM)?S.ariM:null;
  if(S.ari==='in'&&!am){S.ari='lost';S.ariLost=S.d;add('有明智樹がバンドを去った。')}
  if(am){['skill','expr','rhythm','compose','charm'].forEach(k=>{am[k]=Math.min(am[k],am['a_'+k]+Math.floor((S.d-am.ariD)/90))});
@@ -5782,7 +5782,7 @@ function ariWeekly(){if(!S||S.prodMode||!S.members||!S.members.length)return;S.b
  if(S.vdT&&!S.vend&&S.d>=S.vdT){S.vend=1;S.vdN=0;S.vdNext=S.d+R(40,80);S.bands.push({id:S.bands.reduce((x,b)=>Math.max(x,b.id),0)+1,name:'VENDETTA',genre:'ロック',lv:93,song:92,live:94,rel:0,met:1,big:1,rival:1,fixed:1,nodis:1,grudge:1,mem:[{p:'ボーカル',n:'有明 智樹'},{p:'ギター',n:'氷室 カイ'},{p:'ベース',n:'黒澤 レイ'},{p:'ドラム',n:'鷲尾 ジン'}]});
   addAlert('vend','🌍 突如、世界デビュー','「VENDETTA」というバンドがワールドデビューを果たした。リーダーでボーカルは、別人のように堂々とした——有明智樹。\n「あんたたちを、必ず超える」\n\n彼は、あなたたちのバンド(特に主人公)に強い敵意を向けている。心の奥底では、まだファンなのかもしれない。',[['OK','rm']])}
  if(S.vend&&(S.vdN||0)<3&&S.d>=S.vdNext&&!S.inbox.some(a=>a.k==='vdc')){S.vdNext=S.d+R(60,120);addAlert('vdc','⚔ VENDETTAからの挑戦状','有明「ステージで決着をつけましょう。逃げないでくださいよ」\nVENDETTAから対決を申し込まれた。勝てば名声が高まるが、負ければ悔しい思いをする。',[['受けて立つ','vd_yes'],['無視する','vd_no']])}}
-Object.assign(AH,{ari_yes:a=>{rm(a);if(S.members.length>=8)return err('メンバーがいっぱいです');const m=genMember('ギター',12);m.name='有明 智樹';m.age=20;m.gender='男性';m.sp='ari';['skill','expr','rhythm','compose','charm'].forEach(k=>{m[k]=Math.min(m[k],R(12,22));m['a_'+k]=m[k]});m.ariD=S.d;m.share=5;m.tags=m.tags||[];S.members.push(m);S.ariM=m;S.ari='in';add('有明智樹が加入した。……不安しかない。')},
+Object.assign(AH,{ari_yes:a=>{rm(a);if(S.members.length>=8)return err('メンバーがいっぱいです');const m=S.ariPre||ariMk();S.ariPre=null;m.ariD=S.d;m.share=5;m.tags=m.tags||[];S.members.push(m);S.ariM=m;S.ari='in';add('有明智樹が加入した。……不安しかない。')},
  ari_no:a=>{rm(a);S.ari='no';add('有明智樹の加入を断った。彼は「絶対に後悔させてやる…」と意味深な言葉を残して姿を消した。')},
  vd_yes:a=>{rm(a);S.vdN=(S.vdN||0)+1;const p=perfCalc(false),V=S.bands.find(b=>b.name==='VENDETTA'),win=Math.random()<Math.max(.1,Math.min(.85,(p-45)/70+.3));if(V)V.rel=cl(V.rel+(win?3:1));
   if(win){S.fame=cl(S.fame+2);S.fans+=600;add('VENDETTAとの対決に勝った。有明は悔しそうに唇を噛んでいた。');addAlert('vdr'+S.d,'⚔ 対決に勝利','観客の歓声はあなたたちに向いた。有明「……次は、負けません」',[['OK','rm']])}else{S.fame=cl(S.fame-.5);S.members.forEach(m=>m.motiv=cl(m.motiv-4));add('VENDETTAとの対決に敗れた。悔しさだけが残った。');addAlert('vdr'+S.d,'⚔ 対決に敗北','完成度の差を見せつけられた。有明「これが今の僕らです」',[['OK','rm']])}},
@@ -8478,7 +8478,7 @@ function discV(){const d=tmp.ds||{},sel=d.songs||[],busy=dsBusy(),st=d.style||'q
  return h}
 /* 8.48.1 楽曲制作内スライド切替 */
 {const _st=subTabs;subTabs=function(){let h=_st.apply(this,arguments);try{if(['songs','songlist','disc'].includes(view)){h=h.replace(/<button[^>]*go\('(songlist|disc)'\)[^>]*>[^<]*<\/button>/g,'');if(view!=='songs')h=h.replace(/<button class=""( onclick="go\('songs'\)")/,'<button class="on"$1')}}catch(e){}return h}}
-const segBar=()=>`<div class="g2" style="grid-template-columns:repeat(3,1fr);margin:0 0 8px">${[['songs','🎼 制作'],['songlist','📋 楽曲リスト'],['disc','💿 円盤制作']].map(([k,n])=>`<button class="btn s" style="margin:0;${view===k?'':'opacity:.5'}" onclick="go('${k}')">${n}</button>`).join('')}</div><div class="mu" style="text-align:center;margin:-2px 0 6px">← 左右にスワイプで切り替え →</div>`;
+const segBar=()=>`<div class="g2" style="grid-template-columns:repeat(3,1fr);margin:0 0 8px">${[['songs','🎼 制作'],['songlist','📋 楽曲リスト'],['disc','💿 円盤制作']].map(([k,n])=>`<button class="btn s" style="margin:0;padding:8px 2px;font-size:13px;white-space:nowrap;${view===k?'':'opacity:.5'}" onclick="go('${k}')">${n}</button>`).join('')}</div><div class="mu" style="text-align:center;margin:-2px 0 6px">← 左右にスワイプで切り替え →</div>`;
 {const _a=songs;songs=function(){return segBar()+_a.apply(this,arguments)};const _b=songlist;songlist=function(){return segBar()+_b.apply(this,arguments)};const _c=discV;discV=function(){return segBar()+_c.apply(this,arguments)}}
 {const _rr=reRecord;reRecord=function(id){const t=S.songs.find(x=>x.id==id),b=t?(t.rr||0):0;_rr.apply(this,arguments);try{if(t&&(t.rr||0)>b&&t.al){t.al=0;add(`🎙 「${t.name}」は再録したので、新しいアルバムに入れられます。`)}}catch(e){}}}
 /* 8.48.4 ベスト盤(10曲入り) */
@@ -8637,7 +8637,7 @@ function dbApply(e,I){S.lives=S.lives.filter(x=>x!==e);S.fests=S.fests.filter(x=
  add(`⚠ 先約の「${evName(e)}」をキャンセルした。`);
  try{const bid=(I.partner||[])[0],b=bid!=null?(S.bands||[]).concat(S.hb||[]).find(x=>x.id===bid):null;S.dbq=S.dbq||[];const id=S.d+'_'+S.dbq.length;S.dbq.push({id,kind:e.vi==null?'fest':e.inv?'inv':'own',name:evName(e),bid:b?b.id:null,bn:b?b.name:null,rel0:b?b.rel:(S.booker?S.booker.rel:20),fame:S.fame,done:0});S.dbqLast=id}catch(x){}
  if(e.vi==null&&Math.random()<.35)try{fx('world',P(WN),`${S.band}、${FEST[e.i][0]}をドタキャンしたらしい…ありえない`,R(200,3000))}catch(x){}}
-['bill_yes','band_yes','fest_yes'].forEach(k=>{const f=AH[k];if(!f)return;AH[k]=function(a,o){try{if(o&&o.t!=null&&!tmp.noDbl&&!S.prodMode){const ev=evAll().filter(e=>e.t===o.t);if(ev.length){if(ev.some(e=>e.tour||e.early))return err('その日の予定はキャンセルできません');const Is=ev.map(dbInfo),cost=Is.reduce((x,i)=>x+i.cost,0);const msg=ev.map((e,i)=>`⚠ ${dstr(o.t,1)} にはすでに「${bsE(evName(e))}」の予定があります。<br><span style="font-weight:400;font-size:13px">先約をキャンセルして、新しい誘いを受けますか?<br>デメリット:<br>${Is[i].L.map(x=>'・'+x).join('<br>')}</span>`).join('<br><br>');if(S.money<cost)return err('キャンセル料が払えません('+fmt(cost)+')');ask(msg,()=>{ev.forEach((e,i)=>dbApply(e,Is[i]));f(a,o);try{const q=(S.dbq||[]).find(x=>x.id===S.dbqLast);if(q&&!(DBSP[q.bn]&&DBSP[q.bn].ign)){const who=q.kind==='fest'?'フェスの主催者':q.bn||'ライブハウスの担当者';addAlert('dbs:'+q.id,'📞 先約の相手に連絡する?',`「${bsE(q.name)}」をキャンセルした。<br>${bsE(who)}に、連絡を入れますか。<br><span class="mu">(謝れば許してもらえることもありますが、大抵は怒られます)</span>`,[['正直に謝る','dbs_do',{id:q.id,t:1}],['事情を説明して謝る','dbs_do',{id:q.id,t:2}],['菓子折りを持って謝りに行く(¥30,000)','dbs_do',{id:q.id,t:3}],['連絡しない','rm']])}}catch(x){}save(true)});return}}}catch(e){}return f(a,o)}});
+['bill_yes','band_yes','fest_yes'].forEach(k=>{const f=AH[k];if(!f)return;AH[k]=function(a,o){try{if(o&&o.t!=null&&!tmp.noDbl&&!S.prodMode){const ev=evAll().filter(e=>e.t===o.t);if(ev.length){if(ev.some(e=>e.tour||e.early))return err('その日の予定はキャンセルできません');const Is=ev.map(dbInfo),cost=Is.reduce((x,i)=>x+i.cost,0);const msg=ev.map((e,i)=>`⚠ ${dstr(o.t,1)} にはすでに「${bsE(evName(e))}」の予定があります。<br><span style="font-weight:400;font-size:13px">先約をキャンセルして、新しい誘いを受けますか?<br>デメリット:<br>${Is[i].L.map(x=>'・'+x).join('<br>')}</span>`).join('<br><br>');if(S.money<cost)return err('キャンセル料が払えません('+fmt(cost)+')');const nw=a&&a.body?`<div style="font-weight:400;font-size:12px;border:1.5px solid var(--ln);border-radius:8px;padding:8px;margin-bottom:10px;background:rgba(0,0,0,.04)"><b style="font-size:13px">🆕 新しい誘い: ${bsE(a.title||'')}</b><br>${String(a.body).replace(/<script/gi,'')}</div>`:'';ask(`<div style="max-height:64vh;overflow:auto">${nw}${msg}</div>`,()=>{ev.forEach((e,i)=>dbApply(e,Is[i]));f(a,o);try{const q=(S.dbq||[]).find(x=>x.id===S.dbqLast);if(q&&!(DBSP[q.bn]&&DBSP[q.bn].ign)){const who=q.kind==='fest'?'フェスの主催者':q.bn||'ライブハウスの担当者';addAlert('dbs:'+q.id,'📞 先約の相手に連絡する?',`「${bsE(q.name)}」をキャンセルした。<br>${bsE(who)}に、連絡を入れますか。<br><span class="mu">(謝れば許してもらえることもありますが、大抵は怒られます)</span>`,[['正直に謝る','dbs_do',{id:q.id,t:1}],['事情を説明して謝る','dbs_do',{id:q.id,t:2}],['菓子折りを持って謝りに行く(¥30,000)','dbs_do',{id:q.id,t:3}],['連絡しない','rm']])}}catch(x){}save(true)});return}}}catch(e){}return f(a,o)}});
 AH.dbs_do=(a,o)=>{const q=(S.dbq||[]).find(x=>x.id===o.id);if(!q||q.done)return rm(a);if(o.t===3&&S.money<30000)return err('資金が足りません(¥30,000)');
  rm(a);q.done=1;if(o.t===3)money(-30000,'お詫びの菓子折り');
  const b=q.bid!=null?(S.bands||[]).concat(S.hb||[]).find(x=>x.id===q.bid):null,who=q.kind==='fest'?'フェスの主催者':q.bn||'ライブハウスの担当者',rel=Math.max(0,q.rel0||0),
@@ -8722,6 +8722,48 @@ function exF(){const x=(S&&S.mxp)||0;return 1/(1+Math.max(0,x-3)*.25)}
 function sgF(g){const x=(g&&g.aird)||0;return 1/(1+Math.max(0,x-1)*.3)}
 function exAdd(n){S.mxp=((S.mxp)||0)+n}
 {const _wpX=weeklyProcess;weeklyProcess=function(){_wpX.apply(this,arguments);try{if(!S)return;if(S.mxp)S.mxp*=.9;if(S.mxp<.05)S.mxp=0;(S.songs||[]).forEach(g=>{if(g.aird){g.aird*=.9;if(g.aird<.05)g.aird=0}})}catch(e){}}}
+/* v9.7.0: 海外ツアーのセトリ / ツアーは全公演同じセトリ */
+function ovPlan(){return S.tourj&&S.tourj.kind==='wt'?S.tourj.plan:S.wplan}
+function ovEnsure(p){if(!p||p.ps)return p&&p.ps;p.ps={ov:1,t:p.dep||S.d,nm:'海外ツアー「'+(p.name||'')+'」',sl:[],slot:4800,fmt:'one',slOK:0};try{p.ps.sl=bestSetlist(p.ps)}catch(e){}return p.ps}
+{const _ss=slotSec;slotSec=function(x){return x&&x.ov?x.slot:_ss(x)}}
+{const _en=evName;evName=function(x){return x&&x.ov?x.nm:_en(x)}}
+{const _ce=curEv;curEv=function(){const p=ovPlan(),ps=p&&p.ps;const e0=_ce.apply(this,arguments);if(ps&&tmp.setT===ps.t&&!(e0&&e0.t===ps.t))return ps;return e0}}
+{const _ea=evAll;evAll=function(){const L=_ea.apply(this,arguments);if(tmp.inSl){const p=ovPlan();if(p&&p.ps&&!(S.tourj&&S.tourj.kind==='wt'&&S.tourj.sched&&S.tourj.sched.every(z=>z.done)))return L.concat([p.ps]).sort((a,b)=>a.t-b.t)}return L}}
+function tourProp(x){if(!x||!x.tour)return;S.lives.forEach(l=>{if(l!==x&&l.tour&&l.tour.id===x.tour.id){l.sl=(x.sl||[]).slice();l.slOK=x.slOK}})}
+{const _sl=setlist;setlist=function(){tmp.inSl=1;let h;try{const p=ovPlan();if(p&&!p.ps&&p.dep!=null)ovEnsure(p);const x=curEv();if(x&&x.tour)tourProp(x);h=_sl.apply(this,arguments);const x2=curEv();if(x2&&(x2.tour||x2.ov))h=`<div class="card" style="border-color:var(--ac2)"><b>${x2.ov?'🌏 海外ツアー':'🎪 ツアー'}は全公演同じセトリです。</b><div class="mu">${x2.ov?'ここで組んだセトリで、海外の全公演を回ります。出発前に決めておきましょう。':'どの公演で編集しても、ツアー全公演に反映されます(会場の持ち時間は公演ごとに違います)。'}</div></div>`+h}finally{tmp.inSl=0}return h}}
+{const _as=AH.auto_set;AH.auto_set=function(a,t){const r=_as.apply(this,arguments);try{const x=evAt(t);if(x&&x.tour)tourProp(x)}catch(e){}return r}}
+{const _cs=confirmSet;confirmSet=function(){const r=_cs.apply(this,arguments);try{const x=curEv();if(x&&x.tour)tourProp(x)}catch(e){}return r}}
+Object.assign(AH,{go_setT:(a,t)=>{tmp.setT=t;rm(a);go('setlist')}});
+{const _ndT=nextDay;nextDay=function(){const r=_ndT.apply(this,arguments);try{if(!S||S.prodMode)return r;S.tsl=S.tsl||{};const G={};S.lives.forEach(l=>{if(l.tour)(G[l.tour.id]=G[l.tour.id]||[]).push(l)});Object.keys(G).forEach(id=>{if(S.tsl[id])return;S.tsl[id]=1;const g=G[id].sort((a,b)=>a.t-b.t),m=g[0];g.forEach(l=>{l.sl=(m.sl||[]).slice();l.slOK=m.slOK});addAlert('tsl:'+id,'🎪 ツアーのセトリを考えよう','ツアーは全公演同じセトリで回ります。おまかせで仮に組んであるので、じっくり考えたいときは編集してください。',[['セトリを組む','go_setT',m.t],['このままでいい','rm']])});
+ const p=S.wplan;if(p&&p.dep!=null&&!p.ps&&!p.slAsk){p.slAsk=1;const ps=ovEnsure(p);addAlert('ovsl:'+p.dep,'🌏 海外ツアーのセトリを考えよう','海外の公演でも、セトリで出来が変わります。おまかせで仮に組んであるので、出発までに見直しておきましょう。',[['セトリを組む','go_setT',ps.t],['このままでいい','rm']])}}catch(e){}return r}}
+function ariMk(){const m=genMember('ギター',12);m.name='有明 智樹';m.age=20;m.gender='男性';m.sp='ari';['skill','expr','rhythm','compose','charm'].forEach(k=>{m[k]=Math.min(m[k],R(12,22));m['a_'+k]=m[k]});return m}
+function ariSt(m){return `${m.inst}・${m.age}歳 / 演奏${Math.round(m.skill)} 表現${Math.round(m.expr)} リズム${Math.round(m.rhythm)} 作曲${Math.round(m.compose)} 魅力${Math.round(m.charm)}`}
+/* v9.8.0: 面接を質問形式の本格的な面接に */
+const IVQ=[['mot','志望動機は?','🎤'],['exp','これまでの音楽経験は?','🎸'],['goal','バンドで目指したいことは?','🏆'],['cond','条件で気になることは?','💴'],['life','普段の生活・仕事は?','🏠'],['priv','休日・プライベートは?','🍀'],['play','ちょっと演奏を聴かせて','🎼']];
+function ivAns(m,q){ensureH(m);const H=m.hid,sk=m.skill,a=m.apt&&m.apt[m.inst],gap=appeal()-need(m);let line,d=2,kn='';
+ if(q==='mot'){if(gap>8){line=P(['「このバンドの音が好きで。一緒にやれたら嬉しいです」','「ライブを見て、ここで弾きたいと思いました」']);d=5}else if(gap>-8){line=P(['「他にも話はあるんですけど、まずは様子を見たくて…」','「悪くないバンドだと思います。もう少し知りたいです」']);d=2}else{line=P(['「正直、今のバンドは少し物足りないです」','「もっと上を目指せる環境がいいんですよね…」']);d=-2}}
+ else if(q==='exp'){line=sk>=70?'「十年近くやっています。バンドもいくつか経験しました」':sk>=40?'「数年やっています。ライブも何度か出ました」':'「始めて間もないです。でも、毎日触っています」';if(a>=88)line+=' 小さい頃から続けていて、センスも感じる。';d=3}
+ else if(q==='goal'){if(H.ambition>66){line='「武道館を本気で目指したいです。そのために全部かけます」';d=S.fame>=10?4:1}else if(H.ambition<35){line='「ほどほどに、楽しく続けられたらそれで」';d=2}else{line='「いいライブを積み重ねたいです。目標は仲間と決めたいですね」';d=3}}
+ else if(q==='cond'){line=H.money>66?`「取り分は、正直大事です。${m.rq??15}%は欲しいです」`:`「そこまでこだわりはないです。希望は${m.rq??15}%くらいですかね」`;d=H.money>66?0:3}
+ else if(q==='life'){const st=m.stamina||50;line=(st>=60?'「体力には自信があります。':'「体力は、あまり自信ないです。')+(m.age<22?'学校と両立しながらやりたいです」':'仕事との両立が大事ですね」');d=3}
+ else if(q==='priv'){if(m.age>=20){line=H.alcohol>66?'「飲みに行くのが大好きです。打ち上げが一番楽しみで」':P(['「家で曲を聴いたり、ゲームしたり…静かに過ごしてます」','「友達とご飯に行くくらいですね」']);if(m.smoker)line+=' (煙草を吸うらしい)';d=H.alcohol>66?4:3}else{line=P(['「友達と遊んだり、家で曲を聴いたりしてます」','「バイトと練習で、休みはあまりないです」']);d=3}}
+ else if(q==='play'){line=sk>=70?'目の前で弾いてもらった。堂々とした、安定した演奏だ。':sk>=40?'その場で弾いてもらった。大きなミスはなく、そこそこの腕前だ。':'その場で弾いてもらった。まだ荒削りで、ミスも目立つ。';if((m.rhythm||0)<35)line+=' リズムが少し不安定だ。';if((m.expr||0)>=70)line+=' 表現力が光る。';d=2}
+ return{line,d}}
+function ivAsk(i,src,q){const m=(src?S.pending:tmp.apps)[i];if(!m)return;m.iqa=m.iqa||[];if(m.iqa.some(x=>x.q===q))return;if((m.talk||0)>=5)return err('もう十分に話を聞けた');if(S.ap<1){tmp.msg='今日の残り時間が足りません';return render()}S.ap-=1;
+ const ch=me().charm,fit=Math.max(0,Math.min(1,(ch+(S.cohesion||0))/200)),good=Math.random()<.6+fit*.35,Q=IVQ.find(x=>x[0]===q);
+ if(!good){m.rapport=Math.max(-6,(m.rapport||0)-R(1,2));m.msgIv='緊張させてしまい、うまく聞き出せなかった…(もう一度聞ける)';add(`${m.name}の面接で「${Q[1]}」を聞いたが、うまく答えてもらえなかった。`);save(true);return render()}
+ const r=ivAns(m,q);m.talk=(m.talk||0)+1;m.rapport=Math.max(-6,Math.min(18,(m.rapport||0)+r.d+Math.round(ch/60)));m.iqa.push({q,a:r.line,d:r.d});m.msgIv='';if(!m.rev&&m.talk>=2){m.rev=1}add(`${m.name}に「${Q[1]}」と聞いた。`);save(true);render()}
+{const _cdI=cand;cand=function(m,i,src){const k=src+'_'+m.id;tmp.ivG=cur(m,k).g;let h;try{h=_cdI(m,i,src)}finally{tmp.ivG=null}try{h=h.replace('面接する(2時間)','面接を始める(自己紹介・2時間)').replace('<p class="mu">面接をすると人柄や見込みが分かります。</p>','<p class="mu">流れ: ①面接(質問) → ②条件を決める → ③オファー。まずは顔合わせから。</p>');
+ if(m.iv){const asked=(m.iqa||[]).map(x=>x.q),left=IVQ.filter(x=>!asked.includes(x[0])),t=m.talk||0,re=/<div class="mu">面接の印象:[\s\S]*?オファーする<\/button>/;
+  const log=(m.iqa||[]).map(x=>{const Q=IVQ.find(y=>y[0]===x.q);return`<div style="margin:6px 0"><div class="mu" style="font-size:12px">${Q[2]} あなた: ${Q[1]}</div><div style="background:rgba(0,0,0,.05);border-radius:8px;padding:6px 8px;font-size:13px">${bsE(m.name.split(' ')[0])}: ${bsE(x.a)}${x.d>=4?' <span class="mu">(好印象)</span>':x.d<=-1?' <span class="mu">(ちょっと不安)</span>':''}</div></div>`}).join('');
+  let blk;
+  if(!m.cond){blk=`<div class="card" style="border-style:dashed"><div class="row"><b>🗣 ① 面接(質問)</b><span class="mu">${t}/5問まで</span></div>${log||'<div class="mu">何を聞きますか?(1問1時間・聞ける数には限りがあります)</div>'}${m.msgIv?`<div class="mu" style="color:var(--ac)">${m.msgIv}</div>`:''}${t>=5?'<div class="mu">十分に話を聞けた。あとは条件を決めよう。</div>':`<div class="g2" style="grid-template-columns:1fr 1fr">${left.map(x=>`<button class="btn s" style="margin:0;font-size:12px;white-space:normal" onclick="ivAsk(${i},${src},'${x[0]}')">${x[2]} ${x[1]}</button>`).join('')}</div>`}<button class="btn" style="margin-top:8px" onclick="ivNext(${i},${src},1)">面接を終えて、条件を決める ▶</button><p class="mu">質問によって、人柄・能力・条件の見え方が変わります。答え次第で好感度も動きます。</p></div>`;
+   h=h.replace(re,'')}
+  else{blk=`<details class="card" style="border-style:dashed"><summary><b>🗣 面接のメモ</b> <span class="mu">(${t}問・タップで開く)</span></summary>${log||'<div class="mu">質問はしなかった。</div>'}${t<5?`<button class="btn s" onclick="ivNext(${i},${src},0)">◀ 面接に戻って質問する</button>`:''}</details>`;
+   h=h.replace('<div class="mu">面接の印象:','<div class="row"><b>📝 ② 条件を決める → ③ オファー</b></div><div class="mu">面接の印象:').replace('<label>口説き方</label>',`<label>活動方針の伝え方</label><select onchange="setSel('${k}g',this.value)">${[['none','特に触れない'],['serious','本気で上を目指したい'],['enjoy','楽しく長く続けたい'],['balance','学校・仕事と両立しやすくする']].map(([v,n])=>`<option value="${v}" ${cur(m,k).g===v?'selected':''}>${n}</option>`).join('')}</select><label>口説き方</label>`)}
+  h=h.replace(/<div class="card" style="border-style:dashed"><div class="row"><b>💬 話を聞く<\/b>[\s\S]*?<\/p><\/div>/,blk)}}catch(e){}return h}}
+function ivNext(i,src,on){const m=(src?S.pending:tmp.apps)[i];if(!m)return;m.cond=on?1:0;render()}
+{const _chG=chance;chance=function(m,o,p){let v=_chG.apply(this,arguments);try{const g=tmp.ivG;if(g&&g!=='none'){ensureH(m);const A=m.hid.ambition;v+=g==='serious'?(A>66?10:A<35?-10:2):g==='enjoy'?(A<35?10:A>66?-8:2):((m.stamina||50)<50||m.age<22?8:2)}}catch(e){}return S&&S.easy?Math.max(97,v):Math.max(3,Math.min(95,Math.round(v)))}}
 if(load()){}render();
 </script></body></html>
 
