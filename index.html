@@ -14,6 +14,11 @@
 <meta name="twitter:title" content="BAND LIFE – Road to Nippon Budokan">
 <meta name="twitter:description" content="バンドを育てて武道館を目指す、音楽人生シミュレーション。ブラウザで無料。">
 <meta name="twitter:image" content="https://band-life.sw4vkn2557.workers.dev/ogp.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="BAND LIFE">
+<meta name="theme-color" content="#17171f">
 <title>BAND LIFE – Road to Nippon Budokan</title>
 <meta name="claude:search" content="バンドを育てて武道館を目指す、ブラウザで遊べる音楽人生シミュレーションゲーム。メンバーを作り、練習・作曲・ライブ・フェス・SNSで知名度とファンを増やす。アイドル路線や事務所経営のモードもある。ドット絵風のスマホ向け画面。バンド経営ゲーム、育成シミュレーション。">
 <style>
@@ -1358,7 +1363,7 @@ function tour(){const p=tourPlan(),t=tmp.tr||{},ob=(a,c)=>a.map(x=>`<option valu
  <div class="card"><h3>ルートと見込み</h3>${est.length?est.map((r,i)=>`<div class="row ev"><span>${i+1}. ${dstr(r.t)} ${r.c.draw?'':''}${VEN[r.vi][0]}<br><span class="mu">${r.c_city||VEN[r.vi][1]}・約${VEN[r.vi][2]}人・動員見込${r.c.draw}・遠征費${fmt(r.c.trav)}</span></span><b class="${r.c.profit>=0?'up':'dn'}">${r.c.profit>=0?'+':''}${fmt(r.c.profit)}</b></div>`).join('')+`<div class="row"><b>合計見込み</b><b class="${tot>=0?'up':'dn'}">${tot>=0?'+':''}${fmt(tot)}</b></div>`:'<div class="mu">この条件で開催できる会場がありません(知名度・動員実績が足りないか、サイズが合いません)</div>'}<button class="btn" onclick="tourBook()">ツアーを発表して予約する(1時間)</button></div>${hist?`<div class="card"><h3>これまでのツアー</h3>${hist}</div>`:''}`}
 try{GR[2][3].splice(2,0,['tour','ツアー'])}catch(e){}
 /* ===== v28: 開発状況=バージョン表示 / 隠しキャラの説明は伏せる・干渉されない / 問題行動の実害と謝罪 ===== */
-const VER='Ver. 9.37.0';
+const VER='Ver. 9.37.1';
 ['gawa','tai','spo','cho','haya','daru'].forEach(k=>{TAGD[k]=['特別な個性','詳しくは、一緒にやってみればわかる…']});
 /* 隠しキャラの能力は他の要素に干渉されない */
 const _wp28=weeklyProcess;weeklyProcess=function(){_wp28();try{S.members.forEach(m=>{if(m.sp==='tai'&&m.skill<70)m.skill=70;if(m.sp==='spo')m.charm=100;if(m.sp==='cho')m.hid.alcohol=100;if(m.sp==='gawa')m.fatigue=0});dmgScan()}catch(e){}};
