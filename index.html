@@ -1,8 +1,21 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <html lang="ja"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="バンドを育てて武道館を目指す、ブラウザで遊べる音楽人生シミュレーション。無料・インストール不要。">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BAND LIFE">
+<meta property="og:title" content="BAND LIFE – Road to Nippon Budokan">
+<meta property="og:description" content="バンドを育てて武道館を目指す、音楽人生シミュレーション。スマホのブラウザで無料で遊べます。">
+<meta property="og:url" content="https://band-life.sw4vkn2557.workers.dev/">
+<meta property="og:image" content="https://band-life.sw4vkn2557.workers.dev/ogp.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BAND LIFE – Road to Nippon Budokan">
+<meta name="twitter:description" content="バンドを育てて武道館を目指す、音楽人生シミュレーション。ブラウザで無料。">
+<meta name="twitter:image" content="https://band-life.sw4vkn2557.workers.dev/ogp.png">
 <title>BAND LIFE – Road to Nippon Budokan</title>
+<meta name="claude:search" content="バンドを育てて武道館を目指す、ブラウザで遊べる音楽人生シミュレーションゲーム。メンバーを作り、練習・作曲・ライブ・フェス・SNSで知名度とファンを増やす。アイドル路線や事務所経営のモードもある。ドット絵風のスマホ向け画面。バンド経営ゲーム、育成シミュレーション。">
 <style>
 :root{--bg:#f3f1ec;--sf:#fff;--ink:#1d2433;--mu:#6a7388;--ac:#d8325f;--ac2:#1f7a8c;--ln:#dcd8cf;--ok:#2d8a4e;--ng:#c0392b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
 @media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#141a2b;--sf:#1d2540;--ink:#eceef6;--mu:#97a0ba;--ac:#ff5d8a;--ac2:#4fc1d6;--ln:#323c5e;--ok:#5fcf84;--ng:#ff7b6b;color-scheme:dark}}
@@ -1345,7 +1358,7 @@ function tour(){const p=tourPlan(),t=tmp.tr||{},ob=(a,c)=>a.map(x=>`<option valu
  <div class="card"><h3>ルートと見込み</h3>${est.length?est.map((r,i)=>`<div class="row ev"><span>${i+1}. ${dstr(r.t)} ${r.c.draw?'':''}${VEN[r.vi][0]}<br><span class="mu">${r.c_city||VEN[r.vi][1]}・約${VEN[r.vi][2]}人・動員見込${r.c.draw}・遠征費${fmt(r.c.trav)}</span></span><b class="${r.c.profit>=0?'up':'dn'}">${r.c.profit>=0?'+':''}${fmt(r.c.profit)}</b></div>`).join('')+`<div class="row"><b>合計見込み</b><b class="${tot>=0?'up':'dn'}">${tot>=0?'+':''}${fmt(tot)}</b></div>`:'<div class="mu">この条件で開催できる会場がありません(知名度・動員実績が足りないか、サイズが合いません)</div>'}<button class="btn" onclick="tourBook()">ツアーを発表して予約する(1時間)</button></div>${hist?`<div class="card"><h3>これまでのツアー</h3>${hist}</div>`:''}`}
 try{GR[2][3].splice(2,0,['tour','ツアー'])}catch(e){}
 /* ===== v28: 開発状況=バージョン表示 / 隠しキャラの説明は伏せる・干渉されない / 問題行動の実害と謝罪 ===== */
-const VER='Ver. 9.36.0';
+const VER='Ver. 9.37.0';
 ['gawa','tai','spo','cho','haya','daru'].forEach(k=>{TAGD[k]=['特別な個性','詳しくは、一緒にやってみればわかる…']});
 /* 隠しキャラの能力は他の要素に干渉されない */
 const _wp28=weeklyProcess;weeklyProcess=function(){_wp28();try{S.members.forEach(m=>{if(m.sp==='tai'&&m.skill<70)m.skill=70;if(m.sp==='spo')m.charm=100;if(m.sp==='cho')m.hid.alcohol=100;if(m.sp==='gawa')m.fatigue=0});dmgScan()}catch(e){}};
@@ -9401,7 +9414,10 @@ function prIdVm(i,v){const b=prBand(i);if(!b||!IDVM[v])return;b.vm=v;pcl(b,'歌�
 {const _b=prBandV;prBandV=function(i){let h=_b.apply(this,arguments);try{const b=prBand(i);if(b&&b.idol){const vm=b.vm||'live',cd=k=>{const d=PRIDA[k],t=(b.idcd||{})[k],w=t!=null&&S.d-t<d[4];return`<button class="btn s ghost" style="text-align:left" ${w||S.ap<d[2]?'disabled':''} onclick="prIdAct(${i},'${k}')">${d[0]} ${d[1]}<br><span class="mu">${d[2]}時間${d[3]?'・'+fmt(d[3]):''}${w?`・あと${d[4]-(S.d-t)}日`:''}</span></button>`};h+=`<div class="card"><h3>🎤 ステージの質・営業</h3><div class="st"><span>ダンス ${Math.round(prIdAvg(b,m=>m.skill))}</span><span>歌 ${Math.round(prIdAvg(b,m=>m.vo2))}</span><span>トーク ${Math.round(prIdAvg(b,m=>m.talk))}</span><span>振付 ${Math.round(prIdChAvg(b))}</span></div><div class="mu">総合への補正 ${prIdMod(b)>=0?'+':''}${prIdMod(b).toFixed(1)}(数字は仮置き)</div><div class="mu" style="margin-top:6px">歌唱スタイル:</div><div class="g2">${Object.keys(IDVM).map(k=>`<button class="btn s ${vm===k?'':'ghost'}" onclick="prIdVm(${i},'${k}')">${IDVM[k][0]}</button>`).join('')}</div><div class="mu">${IDVM[vm][1]}</div><div class="mu" style="margin-top:6px">営業・レッスン:</div><div class="g2">${Object.keys(PRIDA).map(cd).join('')}</div></div>`}}catch(e){}return h}}
 /* 楽曲タブ: 作曲家の選択 */
 {const _v=prSgV;prSgV=function(){let h=_v.apply(this,arguments);try{const p=S.pr,I=p.bands.map((b,i)=>[b,i]).filter(([b])=>b.idol);if(I.length)h+=I.map(([b,i])=>`<div class="card"><h3>🎼 ${b.name}にプロの作曲家を</h3><div class="mu">人によって費用・完成度・得意ジャンルが違います。(1時間・約2週間)届いた曲は、振付師を選んで完成させます。</div>${CPO.map((c,j)=>`<button class="btn s" style="width:100%;text-align:left;margin:2px 0" onclick="prSgReq(${i},'cpo',${j})">${c.n}<br><span class="mu">${fmt(c.fee)}・${c.tr}</span></button>`).join('')}</div>`).join('')}catch(e){}return h}}
+/* v9.37.0: ほかのゲームへのリンク(その他・タイトル) */
+const MG_URL='https://made-games-profile.sw4vkn2557.workers.dev/';
+function mgLink(cls){return`<a href="${MG_URL}" target="_blank" rel="noopener noreferrer" style="${cls}">🎮 作者のほかのゲームを見る ↗</a>`}
+{const _m=menu;menu=function(){let h=_m.apply(this,arguments);try{h+=`<div class="card"><h3>🎮 ほかのゲーム</h3><p class="mu">同じ作者が作っているゲームを紹介しているページです(別ページが開きます)。</p>${mgLink('display:block;text-align:center;padding:11px;border-radius:12px;background:var(--ac2);color:#fff;font-weight:800;text-decoration:none')}</div>`}catch(e){}return h}}
+{const _t=title;title=function(){let h=_t.apply(this,arguments);try{const i=h.lastIndexOf('</main>');if(i>=0)h=h.slice(0,i)+`<div style="text-align:center;margin:14px 0 4px;font-size:13px">${mgLink('color:var(--ac2);font-weight:700;text-decoration:underline')}</div>`+h.slice(i)}catch(e){}return h}}
 if(load()){}render();
 </script></body></html>
-
-</body></html>
