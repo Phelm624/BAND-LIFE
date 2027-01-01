@@ -91,7 +91,7 @@ function money(v,why){S.money+=v;S.fin.unshift({y:S.year,w:S.week,dt:dstr(),d:S.
 function income(v,why){if(S.easy&&v>0)v*=2;money(v,why);if(v<=0)return;let out=0;S.members.forEach(m=>{if(!m.isP)out+=Math.round(v*(m.share||0)/100)});if(out){money(-out,'メンバー取り分');add(`メンバーに取り分 ${fmt(out)} を分配した。`)}}
 function reqShare(m){return Math.max(5,Math.min(40,5*Math.round((5+m.skill/10*1.5+(m.hid.money>66?5:0)+(m.hid.ambition>66?3:0))/5)))}
 function save(auto){try{localStorage.setItem(KEY,JSON.stringify(S));if(!auto)tmp.msg="セーブしました"}catch(e){tmp.msg="セーブできませんでした(ブラウザの保存が無効です)"}}
-function load(){try{const j=localStorage.getItem(KEY);if(j){S=JSON.parse(j);return true}}catch(e){}return false}
+function load(){try{const j=localStorage.getItem(KEY);if(j&&j!=='null'){S=JSON.parse(j);if(S)return true}}catch(e){}return false}
 function me(){return S.members.find(m=>m.isP)}
 function weeklyProcess(){S.fwk=S.follow-(S.fol0??S.follow);S.fol0=S.follow;
  const out=[];S.members.forEach(m=>{if(m.isP)return;const d=(m.share||0)-(m.rq??15);m.motiv=cl(m.motiv+(d<-5?-2:d>=5?1:0));if(d<-10)m.trust=cl(m.trust-1)});
@@ -1362,7 +1362,7 @@ function tour(){const p=tourPlan(),t=tmp.tr||{},ob=(a,c)=>a.map(x=>`<option valu
  <div class="card"><h3>ルートと見込み</h3>${est.length?est.map((r,i)=>`<div class="row ev"><span>${i+1}. ${dstr(r.t)} ${r.c.draw?'':''}${VEN[r.vi][0]}<br><span class="mu">${r.c_city||VEN[r.vi][1]}・約${VEN[r.vi][2]}人・動員見込${r.c.draw}・遠征費${fmt(r.c.trav)}</span></span><b class="${r.c.profit>=0?'up':'dn'}">${r.c.profit>=0?'+':''}${fmt(r.c.profit)}</b></div>`).join('')+`<div class="row"><b>合計見込み</b><b class="${tot>=0?'up':'dn'}">${tot>=0?'+':''}${fmt(tot)}</b></div>`:'<div class="mu">この条件で開催できる会場がありません(知名度・動員実績が足りないか、サイズが合いません)</div>'}<button class="btn" onclick="tourBook()">ツアーを発表して予約する(1時間)</button></div>${hist?`<div class="card"><h3>これまでのツアー</h3>${hist}</div>`:''}`}
 try{GR[2][3].splice(2,0,['tour','ツアー'])}catch(e){}
 /* ===== v28: 開発状況=バージョン表示 / 隠しキャラの説明は伏せる・干渉されない / 問題行動の実害と謝罪 ===== */
-const VER='Ver. 9.40.2';
+const VER='Ver. 9.40.4';
 ['gawa','tai','spo','cho','haya','daru'].forEach(k=>{TAGD[k]=['特別な個性','詳しくは、一緒にやってみればわかる…']});
 /* 隠しキャラの能力は他の要素に干渉されない */
 const _wp28=weeklyProcess;weeklyProcess=function(){_wp28();try{S.members.forEach(m=>{if(m.sp==='tai'&&m.skill<70)m.skill=70;if(m.sp==='spo')m.charm=100;if(m.sp==='cho')m.hid.alcohol=100;if(m.sp==='gawa')m.fatigue=0});dmgScan()}catch(e){}};
@@ -2029,8 +2029,8 @@ function wLocWeekly(){wInit();S.wls=S.wls||{};WK.forEach(k=>{const m=S.wm[k],ls=
 const _bw47=bandsWeekly;bandsWeekly=function(){_bw47();try{wLocWeekly();wCultWeekly()}catch(e){}};
 const _ov47=overseas;overseas=function(){if(!ovOK())return _ov47();const loc=tmp.ovT==='loc';if(loc)tmp.ovT='fes';let h=_ov47();if(loc)tmp.ovT='loc';const btn=`<button class="btn s ${loc?'':'ghost'}" style="width:auto;margin:2px;${loc?'':'opacity:.6'}" onclick="tmp.ovT='loc';render()">🏠 現地展開</button>`;h=h.replace('🎪 フェス・履歴</button>','🎪 フェス・履歴</button>'+btn);if(!loc)return h;const i=h.indexOf('<div class="card"><h3>🎪 海外フェス');const body=WK.map(k=>{const w=WC[k],m=S.wm[k],ls=(S.wls||{})[k];return`<div class="card"><h3>${w.f} ${w.n}</h3><div class="row mu"><span>累計再生</span><span>${fmt0(m.plays||0)}回(今週+${fmt0(m.pw||0)})</span></div>${m.gigs<1?'<div class="mu">現地ライブ後に解放</div>':`<div class="row ev"><span>🧑‍💼 ${ls?ls.name+'(能力'+ls.sk+'・週'+fmt(ls.pay)+')':'現地スタッフ(常駐)'}</span>${ls?`<button class="btn s ghost" style="width:auto;margin:0" onclick="wLocFire('${k}')">解雇</button>`:`<button class="btn s" style="width:auto;margin:0" onclick="wLocHire('${k}')">採用 ${fmt(Math.round(300000*wFx(k)))}</button>`}</div><div class="row ev"><span>🎤 現地アーティストと共作<br><span class="mu">現地の知名度・再生数が伸びる(120日に1回)</span></span><button class="btn s" style="width:auto;margin:0" onclick="wCollab('${k}')">${fmt(Math.round(400000*wFx(k)))}</button></div>`}</div>`}).join('');return(i<0?h:h.slice(0,i))+body};
 /* --- 軽量化 --- */
-const _sv47=save;let _svT=0,_svK=null;save=function(auto){if(auto){const n=Date.now();if(n-_svT<2500){clearTimeout(_svK);_svK=setTimeout(()=>{_svT=Date.now();_sv47(true)},2500);return}}_svT=Date.now();_sv47(auto)};
-try{document.addEventListener('visibilitychange',()=>{if(document.hidden){try{_sv47(true)}catch(e){}}})}catch(e){}
+const _sv47=save;let _svT=0,_svK=null;save=function(auto){if(auto){const n=Date.now();if(n-_svT<2500){clearTimeout(_svK);_svK=setTimeout(()=>{_svT=Date.now();if(S)_sv47(true)},2500);return}}_svT=Date.now();if(S)_sv47(auto)};
+try{document.addEventListener('visibilitychange',()=>{if(document.hidden){try{if(S&&S.band)_sv47(true)}catch(e){}}})}catch(e){}
 const _bw47b=bandsWeekly;bandsWeekly=function(){_bw47b();try{S.feed=(S.feed||[]).slice(0,90);S.log=(S.log||[]).slice(0,60);S.hist=(S.hist||[]).slice(0,120);if(S.wtHist)S.wtHist=S.wtHist.slice(0,15);S.gwh=(S.gwh||[]).slice(-12)}catch(e){}};
 /* v48: 上級コマンド */
 const ACT0=JSON.parse(JSON.stringify(ACT)),SP0={},ADV={
@@ -9443,5 +9443,12 @@ function heroHtml(){const G=window._gateS;let row='';if(G){const _S=S;S=G;try{ro
 function startHtml(){return`<div style="margin:14px 0 6px;text-align:center"><div class="mu">あなたのバンドを作って、武道館を目指そう</div><button class="gbtn" onclick="tmp.mk=1;render()">▶ はじめから</button><button class="glink" onclick="tmp.ld=!tmp.ld;render()">📂 セーブデータを読み込む</button></div>${tmp.ld?`<div class="card"><p class="mu">バックアップで保存した「セーブコード」を貼り付けるか、ファイルを選んでください。</p><textarea id="tlin" style="width:100%;height:80px;font-size:11px" placeholder="セーブコードを貼り付け"></textarea><input type="file" accept=".txt,text/plain" onchange="tlFile(this)" style="margin:6px 0"><div id="tlerr" class="mu" style="color:var(--ng);min-height:18px"></div><button class="btn" onclick="tlGo()">読み込む</button></div>`:''}`}
 function tlFile(inp){const f=inp.files&&inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const t=document.getElementById('tlin');if(t)t.value=String(r.result||'').trim()};r.readAsText(f)}
 function tlGo(){const v=((document.getElementById('tlin')||{}).value||'').trim(),e=document.getElementById('tlerr');try{const o=JSON.parse(decodeURIComponent(escape(atob(v))));if(!o||!o.members||!o.band)throw 0;localStorage.setItem(KEY,JSON.stringify(o));if(!load())throw 0;tmp={};view='home';save(true);render()}catch(x){if(e)e.textContent='セーブコードを読み込めませんでした(コードが途中で切れていないか確認してください)'}}
-if(load()){}gateInit();render();
+/* セーブの二重化: localStorage が消えても IndexedDB から自動復元 */
+const _mir={db:null,open(){return new Promise(r=>{try{const q=indexedDB.open('bandlife_mirror',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})},
+ async op(m,k,v){try{const d=_mir.db||(_mir.db=await _mir.open());if(!d)return null;return await new Promise(r=>{const t=d.transaction('k',m==='get'?'readonly':'readwrite'),st=t.objectStore('k'),q=m==='get'?st.get(k):m==='put'?st.put(v,k):st.delete(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){return null}}};
+{const _s=save;save=function(){const r=_s.apply(this,arguments);try{if(S&&S.band){const j=localStorage.getItem(KEY);if(j)_mir.op('put',KEY,j)}}catch(e){}return r}}
+try{const _ri=Storage.prototype.removeItem;Storage.prototype.removeItem=function(k){try{if(/^bandlife_(v1|s2|s3)$/.test(k))_mir.op('del',k)}catch(e){}return _ri.apply(this,arguments)}}catch(e){}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
+async function mirRestore(){try{if(S||window._gateS)return;const j=await _mir.op('get',KEY);if(!j||S||window._gateS)return;const o=JSON.parse(j);if(!o||!o.band)return;localStorage.setItem(KEY,j);if(load()){gateInit();render()}}catch(e){}}
+if(load()){}gateInit();render();mirRestore();
 </script></body></html>
