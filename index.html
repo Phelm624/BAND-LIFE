@@ -1363,7 +1363,7 @@ function tour(){const p=tourPlan(),t=tmp.tr||{},ob=(a,c)=>a.map(x=>`<option valu
  <div class="card"><h3>ルートと見込み</h3>${est.length?est.map((r,i)=>`<div class="row ev"><span>${i+1}. ${dstr(r.t)} ${r.c.draw?'':''}${VEN[r.vi][0]}<br><span class="mu">${r.c_city||VEN[r.vi][1]}・約${VEN[r.vi][2]}人・動員見込${r.c.draw}・遠征費${fmt(r.c.trav)}</span></span><b class="${r.c.profit>=0?'up':'dn'}">${r.c.profit>=0?'+':''}${fmt(r.c.profit)}</b></div>`).join('')+`<div class="row"><b>合計見込み</b><b class="${tot>=0?'up':'dn'}">${tot>=0?'+':''}${fmt(tot)}</b></div>`:'<div class="mu">この条件で開催できる会場がありません(知名度・動員実績が足りないか、サイズが合いません)</div>'}<button class="btn" onclick="tourBook()">ツアーを発表して予約する(1時間)</button></div>${hist?`<div class="card"><h3>これまでのツアー</h3>${hist}</div>`:''}`}
 try{GR[2][3].splice(2,0,['tour','ツアー'])}catch(e){}
 /* ===== v28: 開発状況=バージョン表示 / 隠しキャラの説明は伏せる・干渉されない / 問題行動の実害と謝罪 ===== */
-const VER='Ver. 9.37.2';
+const VER='Ver. 9.38.0';
 ['gawa','tai','spo','cho','haya','daru'].forEach(k=>{TAGD[k]=['特別な個性','詳しくは、一緒にやってみればわかる…']});
 /* 隠しキャラの能力は他の要素に干渉されない */
 const _wp28=weeklyProcess;weeklyProcess=function(){_wp28();try{S.members.forEach(m=>{if(m.sp==='tai'&&m.skill<70)m.skill=70;if(m.sp==='spo')m.charm=100;if(m.sp==='cho')m.hid.alcohol=100;if(m.sp==='gawa')m.fatigue=0});dmgScan()}catch(e){}};
@@ -9423,6 +9423,16 @@ function prIdVm(i,v){const b=prBand(i);if(!b||!IDVM[v])return;b.vm=v;pcl(b,'歌�
 const MG_URL='https://made-games-profile.sw4vkn2557.workers.dev/';
 function mgLink(cls){return`<a href="${MG_URL}" target="_blank" rel="noopener noreferrer" style="${cls}">🎮 作者のほかのゲームを見る ↗</a>`}
 {const _m=menu;menu=function(){let h=_m.apply(this,arguments);try{h+=`<div class="card"><h3>🎮 ほかのゲーム</h3><p class="mu">同じ作者が作っているゲームを紹介しているページです(別ページが開きます)。</p>${mgLink('display:block;text-align:center;padding:11px;border-radius:12px;background:var(--ac2);color:#fff;font-weight:800;text-decoration:none')}</div>`}catch(e){}return h}}
-{const _t=title;title=function(){let h=_t.apply(this,arguments);try{const i=h.lastIndexOf('</main>');if(i>=0)h=h.slice(0,i)+`<div style="text-align:center;margin:14px 0 4px;font-size:13px">${mgLink('color:var(--ac2);font-weight:700;text-decoration:underline')}</div>`+h.slice(i)}catch(e){}return h}}
-if(load()){}render();
+{const _t=title;title=function(){let h=_t.apply(this,arguments);try{const i=h.lastIndexOf('</main>');if(i>=0)h=h.slice(0,i)+`<div class="card"><h3>🎮 ほかのゲーム</h3><p class="mu">同じ作者が作っているゲームを紹介しているページです(別ページが開きます)。</p>${mgLink('display:block;text-align:center;padding:11px;border-radius:12px;background:var(--ac2);color:#fff;font-weight:800;text-decoration:none')}</div>`+h.slice(i)}catch(e){}return h}}
+/* v9.38.0: 起動時のタイトル画面(続きから/はじめから) */
+{const _s=save;save=function(){if(!S)return;return _s.apply(this,arguments)}}
+window._gateS=null;
+function gateInit(){try{if(S&&S.band){window._gateS=S;S=null;tmp.gateAsk=0}}catch(e){}}
+function gateGo(){if(window._gateS){S=window._gateS;window._gateS=null;render()}}
+function gateNew(){tmp.gateAsk=1;render()}
+function gateNo(){tmp.gateAsk=0;render()}
+function gateOk(){window._gateS=null;tmp.gateAsk=0;render()}
+function gateCard(){const G=window._gateS;if(!G)return'';let info='';const _S=S;S=G;try{info=`${bsE(G.band||'')}<br><span class="mu">${dstr(G.d)}・ファン${(G.fans||0).toLocaleString()}人・資金${fmt(G.money||0)}</span>`}catch(e){info=bsE(G.band||'')}finally{S=_S}return`<div class="card" style="border-color:var(--ac)"><h3>▶ 続きから</h3><p>${info}</p>${tmp.gateAsk?`<p class="mu">新しく始めても、いまのデータは、新しいゲームを始めて保存するまで残ります。(残したいときは、先にセーブスロットを切り替えてください)</p><button class="btn" onclick="gateOk()">はじめから始める</button><button class="btn s ghost" onclick="gateNo()">やめる</button>`:`<button class="btn" onclick="gateGo()">続きから始める</button><button class="btn s ghost" onclick="gateNew()">はじめから</button>`}</div>`}
+{const _t2=title;title=function(){let h=_t2.apply(this,arguments);try{const c=gateCard();if(c){const i=h.indexOf('</div>');h=h.slice(0,i+6)+c+`<div class="card"><h3>🎮 ほかのゲーム</h3><p class="mu">同じ作者が作っているゲームを紹介しているページです(別ページが開きます)。</p>${mgLink('display:block;text-align:center;padding:11px;border-radius:12px;background:var(--ac2);color:#fff;font-weight:800;text-decoration:none')}</div></main>`}}catch(e){}return h}}
+if(load()){}gateInit();render();
 </script></body></html>
